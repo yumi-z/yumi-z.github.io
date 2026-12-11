@@ -43,11 +43,11 @@
       "url": "uploads/1792377464382-_.jpg"
     },
     "resume": {
-      "assetId": "uploads/1792377762645-2026_10_16Technical_Resume_.pdf",
-      "url": "uploads/1792377762645-2026_10_16Technical_Resume_.pdf",
-      "name": "2026_10_16Technical Resume .pdf",
+      "assetId": "uploads/1796986938025-26_12_Technical_Resume_2026.pdf",
+      "url": "uploads/1796986938025-26_12_Technical_Resume_2026.pdf",
+      "name": "26_12_Technical Resume 2026.pdf",
       "type": "application/pdf",
-      "updated": 1792377763966
+      "updated": 1796986939860
     },
     "intro": {
       "text": "Hi, I'm Yumi Zhao.\n\nI am a senior studying Bioengineering with a minor in EECS at UC Berkeley.\n\nMy work is rooted in hands-on hardware engineering and physical system integration. I specialize in building and testing tangible prototypes—ranging from designing mechanical mechanisms and integrating custom circuits for bio-inspired robots to enable targeted motion, to developing micro-controller firmware and real-time data acquisition platforms. I enjoy bridging the gap between mechanical hardware, electronics, and software.\n\nWelcome to my portfolio—feel free to explore my projects below."
