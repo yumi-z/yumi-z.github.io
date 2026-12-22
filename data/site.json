@@ -16,7 +16,8 @@
         {
           "g": "Robotics & Controls:",
           "l": [
-            "ROS 2"
+            "ROS 2",
+            "MoveIt"
           ]
         }
       ]
