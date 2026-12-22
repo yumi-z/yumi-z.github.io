@@ -165,6 +165,30 @@
   },
   "portfolio": [
     {
+      "id": "ognw4s0w",
+      "title": "Turtlebot",
+      "cat": "Other",
+      "desc": "TurtleBot3 Autonomous Navigation to an ArUco Tag (SLAM + Nav2);\n3D Reconstruction from TurtleBot3 Camera Images (1);\n3D Reconstruction from TurtleBot3 Camera Images (2).",
+      "created": 1797938391853,
+      "files": [
+        {
+          "kind": "link",
+          "url": "https://youtube.com/shorts/7BLeC--qRZs",
+          "name": ""
+        },
+        {
+          "kind": "link",
+          "url": "https://youtu.be/J-lLJmjm48I",
+          "name": ""
+        },
+        {
+          "kind": "link",
+          "url": "https://youtu.be/UktRtFz2SyY",
+          "name": ""
+        }
+      ]
+    },
+    {
       "id": "q4ttezqe",
       "title": "Computer Vision for Microfluidic Diffusion Measurement",
       "cat": "Projects",
