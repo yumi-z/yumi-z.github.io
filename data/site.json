@@ -30,7 +30,8 @@
         {
           "g": "Computer Vision:",
           "l": [
-            "OpenCV"
+            "OpenCV",
+            "YOLO"
           ]
         }
       ]
