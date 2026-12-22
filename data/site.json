@@ -37,6 +37,10 @@
             "point cloud processing",
             "visual servoing"
           ]
+        },
+        {
+          "g": "Hardware & Embedded:",
+          "l": []
         }
       ]
     },
