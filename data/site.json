@@ -4,7 +4,9 @@
       "items": [
         {
           "g": "Programming:",
-          "l": []
+          "l": [
+            "Python (PyQt)"
+          ]
         }
       ]
     },
