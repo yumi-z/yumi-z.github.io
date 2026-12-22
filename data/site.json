@@ -3,15 +3,6 @@
     "skills": {
       "items": [
         {
-          "g": "Languages",
-          "l": [
-            "Python",
-            "Java",
-            "SQL",
-            "C++"
-          ]
-        },
-        {
           "g": "Tools, Frameworks & Software",
           "l": [
             "PyQt",
