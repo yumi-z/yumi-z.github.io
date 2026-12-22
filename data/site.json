@@ -3,18 +3,6 @@
     "skills": {
       "items": [
         {
-          "g": "Tools, Frameworks & Software",
-          "l": [
-            "PyQt",
-            "Arduino IDE",
-            "Linux / Bash",
-            "ROS 2",
-            "MATLAB / Simulink / MATLAB App Designer",
-            "Git / GitHub",
-            "LTSpice"
-          ]
-        },
-        {
           "g": "Hardware, Embedded Systems & Prototyping",
           "l": [
             "Arduino / Seeeduino / ATTiny",
