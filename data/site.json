@@ -17,7 +17,8 @@
           "g": "Robotics & Controls:",
           "l": [
             "ROS 2",
-            "MoveIt"
+            "MoveIt",
+            "Nav2"
           ]
         }
       ]
