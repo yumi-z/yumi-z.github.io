@@ -1,7 +1,12 @@
 {
   "docs": {
     "skills": {
-      "items": []
+      "items": [
+        {
+          "g": "Programming:",
+          "l": []
+        }
+      ]
     },
     "contact": {
       "email": "yumi-z@berkeley.edu"
