@@ -51,6 +51,10 @@
             "op-amp circuits",
             "soldering"
           ]
+        },
+        {
+          "g": "Design & Test:",
+          "l": []
         }
       ]
     },
