@@ -18,7 +18,8 @@
           "l": [
             "ROS 2",
             "MoveIt",
-            "Nav2"
+            "Nav2",
+            "SLAM"
           ]
         }
       ]
