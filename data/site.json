@@ -31,7 +31,8 @@
           "g": "Computer Vision:",
           "l": [
             "OpenCV",
-            "YOLO"
+            "YOLO",
+            "camera calibration"
           ]
         }
       ]
