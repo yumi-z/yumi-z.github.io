@@ -149,7 +149,7 @@ async function mutate(fn) { if (!TOKEN) throw new Error("Unlock editing first.")
 const ghDb = {
   doc(path) { const [col, id] = path.split("/"); return {
     onSnapshot(cb) { const f = () => { const d = site.docs[id]; cb({ exists: !!d, data: () => d }); }; subs.push(f); f(); },
-    set: data => mutate(() => { site.docs[id] = data; }),
+    set: data => mutate(() => { if (col === "portfolio") { const k = site.portfolio.findIndex(x => x.id === id); if (k > -1) site.portfolio[k] = { ...data, id }; } else site.docs[id] = data; }),
     delete: () => mutate(() => { site.portfolio = site.portfolio.filter(x => x.id !== id); }) }; },
   collection() { return { orderBy() { return this; },
     onSnapshot(cb) { const f = () => cb({ docs: [...site.portfolio].sort((a, b) => b.created - a.created).map(x => ({ id: x.id, data: () => x })) }); subs.push(f); f(); },
@@ -445,6 +445,39 @@ function openItem(i) {
   }
 }
 
+function parseLinks(text) {
+  return text.split("\n").map(x => x.trim()).filter(Boolean).map(line => { const k = line.indexOf("|"), u = safeUrl((k > -1 ? line.slice(k + 1) : line).trim()); return u ? { kind: "link", url: u, name: k > -1 ? line.slice(0, k).trim() : "" } : null; });
+}
+function editItem(i) {
+  const b = $("#vbody"); b.replaceChildren(); $("#viewer").classList.add("on"); $("#viewer").dataset.lock = "1";
+  const fs = filesOf(i).map(f => ({ ...f })), removed = [];
+  const title = h("input"), desc = h("textarea", { rows: 3 }), sel = h("select", {}, SITE.categories.map(c => h("option", {}, c)));
+  title.value = i.title; desc.value = i.desc || ""; sel.value = i.cat;
+  const list = h("div", {}), draw = () => list.replaceChildren(...fs.map((f, n) => h("div", { class: "row", style: "justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)" },
+    h("span", { style: "word-break:break-all" }, (f.kind === "link" ? "🔗 " : "📎 ") + (f.name || f.url.split("/").pop())),
+    h("span", { class: "row", style: "gap:6px" }, n > 0 && h("button", { class: "x", title: "Move up", onclick: () => { [fs[n - 1], fs[n]] = [fs[n], fs[n - 1]]; draw(); } }, "↑"),
+      h("button", { class: "x", title: "Remove", onclick: () => { removed.push(fs.splice(n, 1)[0]); draw(); } }, "✕")))));
+  draw();
+  const file = h("input", { type: "file", multiple: "", accept: "image/*,video/*,.pdf" }), links = h("textarea", { rows: 3, placeholder: "One link per line. Optional label: Demo video | https://…" });
+  const save = h("button", { class: "btn pri" }, "Save changes");
+  save.onclick = () => run(save, async () => {
+    if (!title.value.trim()) throw new Error("Please enter a title.");
+    const nl = parseLinks(links.value); if (nl.includes(null)) throw new Error("One of the new links isn’t a valid http(s) URL.");
+    const up = [], picked = [...file.files];
+    try {
+      for (let n = 0; n < picked.length; n++) { save.textContent = "Uploading " + (n + 1) + "/" + picked.length + "…"; const r = await upload(picked[n]); up.push({ kind: kindOf(picked[n]), url: r.url, assetId: r.id, name: picked[n].name }); }
+      const files = [...fs, ...up, ...nl]; if (!files.length) throw new Error("An item needs at least one file or link.");
+      await db.doc("portfolio/" + i.id).set({ title: title.value.trim(), cat: sel.value, desc: desc.value.trim(), created: i.created, files });
+    } catch (e) { for (const f of up) await removeAsset(f.assetId); throw e; }
+    for (const f of removed) await removeAsset(f.assetId);
+    vclose(); toast("Saved");
+  });
+  const cancel = h("button", { class: "btn", onclick: vclose }, "Cancel");
+  b.append(h("div", { class: "card" }, h("strong", {}, "✎ Edit work"), h("label", {}, "Title"), title, h("label", {}, "Category"), sel, h("label", {}, "Description"), desc,
+    h("label", {}, "Current items (↑ moves up, ✕ removes)"), list, h("label", {}, "Add more files"), file, h("label", {}, "Add more links (one per line, optional label: Demo | https://…)"), links,
+    h("div", { class: "row", style: "margin-top:14px" }, save, cancel)));
+}
+
 function card(i) {
   const fs = filesOf(i), multi = fs.length > 1, f0 = fs[0] || {}, pick = fs.find(f => f.kind === "image" || f.kind === "video" || f.kind === "pdf") || fs.find(f => f.kind === "link" && embedOf(f.url)) || f0;
   const inlineVideo = fs.length === 1 && f0.kind === "video", m = h("div", { class: "media" });
@@ -459,6 +492,7 @@ function card(i) {
   const acts = h("div", { class: "row", style: "margin-top:auto;padding-top:8px" });
   if (fs.length === 1 && f0.kind === "link" && !embedOf(f0.url)) acts.append(h("a", { class: "btn", href: f0.url, target: "_blank", rel: "noopener" }, "Visit ↗"));
   else if (!inlineVideo) acts.append(h("button", { class: "btn", onclick: () => openItem(i) }, multi ? "View all (" + fs.length + ")" : "View"));
+  if (unlocked) acts.append(h("button", { class: "btn", onclick: () => editItem(i) }, "Edit"));
   if (unlocked) acts.append(h("button", { class: "btn del", onclick: async () => {
     if (!await dialog("Delete “" + i.title + "”?")) return;
     try { await db.doc("portfolio/" + i.id).delete(); for (const f of fs) await removeAsset(f.assetId); toast("Deleted"); } catch { toast("Delete failed"); } } }, "Delete"));
@@ -495,7 +529,7 @@ function palClose() { pal.classList.remove("on"); pin.blur(); }
 pin.oninput = palList;
 pin.onkeydown = e => { if (e.key === "Enter" && pm[psel]) { palClose(); go(pm[psel][0]); } };
 pal.onclick = e => { if (e.target === pal) palClose(); };
-const vw = $("#viewer"), vclose = () => vw.classList.remove("on"); $("#vclose").onclick = vclose; vw.onclick = e => { if (e.target === vw || e.target.id === "vbody") vclose(); };
+const vw = $("#viewer"), vclose = () => { vw.classList.remove("on"); delete vw.dataset.lock; }; $("#vclose").onclick = vclose; vw.onclick = e => { if (!vw.dataset.lock && (e.target === vw || e.target.id === "vbody")) vclose(); };
 addEventListener("keydown", e => {
   if (e.key === "Escape") { $("#dno").click(); vclose(); return palClose(); }
   if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
