@@ -57,7 +57,8 @@
           "l": [
             "Onshape",
             "Rhino",
-            "FDM 3D printing"
+            "FDM 3D printing",
+            "SPICE"
           ]
         }
       ]
