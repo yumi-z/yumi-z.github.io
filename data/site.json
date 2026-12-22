@@ -19,7 +19,8 @@
             "ROS 2",
             "MoveIt",
             "Nav2",
-            "SLAM"
+            "SLAM",
+            "UR7e"
           ]
         }
       ]
