@@ -22,7 +22,8 @@
             "SLAM",
             "UR7e",
             "TurtleBot3",
-            "kinematics & dynamics"
+            "kinematics & dynamics",
+            "path planning"
           ]
         }
       ]
