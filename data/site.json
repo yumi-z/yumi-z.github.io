@@ -21,7 +21,8 @@
             "Nav2",
             "SLAM",
             "UR7e",
-            "TurtleBot3"
+            "TurtleBot3",
+            "kinematics & dynamics"
           ]
         }
       ]
