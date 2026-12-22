@@ -1,17 +1,7 @@
 {
   "docs": {
     "skills": {
-      "items": [
-        {
-          "g": "Hardware, Embedded Systems & Prototyping",
-          "l": [
-            "Arduino / Seeeduino / ATTiny",
-            "Sensor Integration & DAQ",
-            "3D Parametric CAD",
-            "Precision Soldering & Circuit Debugging"
-          ]
-        }
-      ]
+      "items": []
     },
     "contact": {
       "email": "yumi-z@berkeley.edu"
