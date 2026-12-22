@@ -163,5 +163,20 @@
       ]
     }
   },
-  "portfolio": []
+  "portfolio": [
+    {
+      "id": "q4ttezqe",
+      "title": "Computer Vision for Microfluidic Diffusion Measurement",
+      "cat": "Projects",
+      "desc": "Proposed and developed an OpenCV pipeline for real-time ROI intensity tracking, adapting to native camera FPS and realigning timestamps for accuracy;\nBuilt a Python/PyQt app with custom APIs, live video, camera/screen/MP4 inputs, and batch processing; auto-saved data to prevent loss over 10+ hour runs.",
+      "created": 1797938166137,
+      "files": [
+        {
+          "kind": "link",
+          "url": "https://youtu.be/Z3bHWk7BrAI",
+          "name": ""
+        }
+      ]
+    }
+  ]
 }
