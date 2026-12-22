@@ -40,7 +40,9 @@
         },
         {
           "g": "Hardware & Embedded:",
-          "l": []
+          "l": [
+            "Arduino"
+          ]
         }
       ]
     },
