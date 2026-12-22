@@ -47,7 +47,8 @@
             "Bluetooth/serial",
             "IMU integration",
             "servo/SMA actuation",
-            "data acquisition"
+            "data acquisition",
+            "op-amp circuits"
           ]
         }
       ]
