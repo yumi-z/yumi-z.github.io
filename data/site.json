@@ -34,7 +34,8 @@
             "YOLO",
             "camera calibration",
             "SIFT",
-            "point cloud processing"
+            "point cloud processing",
+            "visual servoing"
           ]
         }
       ]
