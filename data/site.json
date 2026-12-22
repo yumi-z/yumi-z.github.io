@@ -33,7 +33,8 @@
             "OpenCV",
             "YOLO",
             "camera calibration",
-            "SIFT"
+            "SIFT",
+            "point cloud processing"
           ]
         }
       ]
