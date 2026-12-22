@@ -43,7 +43,8 @@
           "l": [
             "Arduino",
             "Raspberry Pi Pico",
-            "ATtiny"
+            "ATtiny",
+            "Bluetooth/serial"
           ]
         }
       ]
