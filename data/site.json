@@ -59,7 +59,8 @@
             "Rhino",
             "FDM 3D printing",
             "SPICE",
-            "oscilloscope"
+            "oscilloscope",
+            "frequency-response (Bode) measurement"
           ]
         }
       ]
