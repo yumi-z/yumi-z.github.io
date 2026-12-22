@@ -46,7 +46,8 @@
             "ATtiny",
             "Bluetooth/serial",
             "IMU integration",
-            "servo/SMA actuation"
+            "servo/SMA actuation",
+            "data acquisition"
           ]
         }
       ]
