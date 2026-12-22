@@ -323,7 +323,7 @@ async function toggleLock() {
 /* ===== 5. Upload logic ===== */
 async function upload(file) {
   if (!assets) throw new Error("File storage is only available to the page owner.");
-  if (file.size > 20 * 1024 * 1024) throw new Error("File is over 20 MB.");
+  if (file.size > 50 * 1024 * 1024) throw new Error("File is over 50 MB. For large videos, upload to YouTube or Bilibili and add the link instead.");
   return assets.upload(file);
 }
 async function removeAsset(id) { try { if (id && assets) await assets.delete(id); } catch {} }
@@ -398,37 +398,57 @@ async function pdfPages(box, url, max, w) {
 }
 function viewPdf(url) { const b = $("#vbody"); b.replaceChildren(); $("#viewer").classList.add("on"); pdfPages(b, url, 40, 900); }
 
+const filesOf = i => i.files || [{ kind: i.kind, url: i.url, assetId: i.assetId, name: i.fileName }];
 function uploadForm() {
   const title = h("input", { placeholder: "Title" }), desc = h("textarea", { rows: 2, placeholder: "Short description (optional)" });
   const sel = h("select", {}, SITE.categories.map(c => h("option", {}, c)));
-  const file = h("input", { type: "file", accept: "image/*,video/*,.pdf" }), url = h("input", { placeholder: "https://…" });
-  const fw = h("div", {}, h("label", {}, "File (image / video / PDF, max 20 MB)"), file), uw = h("div", { style: "display:none" }, h("label", {}, "Link URL"), url);
-  const mode = h("select", { onchange: () => { fw.style.display = mode.value === "file" ? "" : "none"; uw.style.display = mode.value === "url" ? "" : "none"; } },
-    h("option", { value: "file" }, "Upload a file"), h("option", { value: "url" }, "Add a link"));
+  const file = h("input", { type: "file", multiple: "", accept: "image/*,video/*,.pdf" }), url = h("input", { placeholder: "https://… (optional)" });
   const b = h("button", { class: "btn pri", style: "margin-top:14px" }, "Add to portfolio");
   b.onclick = () => run(b, async () => {
     if (!title.value.trim()) throw new Error("Please enter a title.");
-    const doc = { title: title.value.trim(), cat: sel.value, desc: desc.value.trim(), created: Date.now() };
-    if (mode.value === "url") { const u = safeUrl(url.value.trim()); if (!u) throw new Error("Enter a valid http(s) URL."); Object.assign(doc, { kind: "link", url: u }); }
-    else { const fl = file.files[0]; if (!fl) throw new Error("Choose a file."); const r = await upload(fl); Object.assign(doc, { kind: kindOf(fl), url: r.url, assetId: r.id, fileName: fl.name }); }
-    await db.collection("portfolio").add(doc); toast("Added: " + doc.title);
+    const list = [...file.files], link = url.value.trim(), lu = link ? safeUrl(link) : null;
+    if (!list.length && !link) throw new Error("Add at least one file or a link.");
+    if (link && !lu) throw new Error("Enter a valid http(s) URL.");
+    const files = [];
+    try {
+      for (let n = 0; n < list.length; n++) { b.textContent = "Uploading " + (n + 1) + "/" + list.length + "…"; const r = await upload(list[n]); files.push({ kind: kindOf(list[n]), url: r.url, assetId: r.id, name: list[n].name }); }
+      if (lu) files.push({ kind: "link", url: lu });
+      await db.collection("portfolio").add({ title: title.value.trim(), cat: sel.value, desc: desc.value.trim(), created: Date.now(), files });
+    } catch (e) { for (const f of files) await removeAsset(f.assetId); throw e; }
+    toast("Added: " + title.value.trim() + (list.length ? " (files appear in about a minute)" : ""));
   });
   return h("div", { class: "card admin" }, h("strong", {}, "🔓 Add new work"),
-    h("label", {}, "Title"), title, h("label", {}, "Category"), sel, h("label", {}, "Description"), desc, h("label", {}, "Type"), mode, fw, uw, b);
+    h("label", {}, "Title"), title, h("label", {}, "Category"), sel, h("label", {}, "Description"), desc,
+    h("label", {}, "Files: images, videos, PDFs. You can select several (max 50 MB each)"), file, h("label", {}, "Link (optional)"), url, b);
+}
+
+function openItem(i) {
+  const b = $("#vbody"); b.replaceChildren(); $("#viewer").classList.add("on");
+  b.append(h("h2", { style: "color:#fff;margin:0" }, i.title), i.desc && h("p", { style: "color:#ddd;margin:0" }, i.desc));
+  for (const f of filesOf(i)) {
+    if (f.kind === "image") b.append(h("img", { src: f.url, alt: i.title, style: "width:100%;border-radius:8px;background:#fff" }));
+    else if (f.kind === "video") b.append(h("video", { src: f.url, controls: "", style: "width:100%;border-radius:8px;background:#000" }));
+    else if (f.kind === "pdf") { const box = h("div", { class: "pages", style: "margin:0" }); b.append(box); pdfPages(box, f.url, 40, 900); }
+    else b.append(h("a", { class: "btn", href: f.url, target: "_blank", rel: "noopener", style: "align-self:flex-start" }, f.kind === "link" ? "Visit link ↗" : "Open " + (f.name || "file")));
+  }
 }
 
 function card(i) {
-  const m = h("div", { class: "media" });
-  if (i.kind === "image") m.append(h("img", { src: i.url, alt: i.title, loading: "lazy" }));
-  else if (i.kind === "video") m.append(h("video", { src: i.url, controls: "", preload: "metadata" }));
-  else if (i.kind === "pdf") { const cv = h("canvas", {}); m.append(cv); m.style.cssText = "align-items:flex-start;cursor:pointer"; m.title = "Click to view"; m.onclick = () => viewPdf(i.url); thumb(cv, i.url).catch(() => m.replaceChildren("📄")); }
-  else m.textContent = i.kind === "link" ? "🔗" : "📎";
+  const fs = filesOf(i), multi = fs.length > 1, f0 = fs[0] || {}, pick = fs.find(f => f.kind === "image" || f.kind === "video" || f.kind === "pdf") || f0;
+  const inlineVideo = fs.length === 1 && f0.kind === "video", m = h("div", { class: "media" });
+  m.style.position = "relative";
+  if (pick.kind === "image") m.append(h("img", { src: pick.url, alt: i.title, loading: "lazy" }));
+  else if (pick.kind === "video") m.append(h("video", { src: pick.url, preload: "metadata", ...(inlineVideo ? { controls: "" } : {}) }));
+  else if (pick.kind === "pdf") { const cv = h("canvas", {}); m.append(cv); m.style.alignItems = "flex-start"; thumb(cv, pick.url).catch(() => m.replaceChildren("📄")); }
+  else m.textContent = pick.kind === "link" ? "🔗" : "📎";
+  if (multi) m.append(h("span", { class: "tag", style: "position:absolute;top:8px;right:8px;margin:0;background:var(--card)" }, fs.length + " files"));
+  if (!inlineVideo) { m.style.cursor = "pointer"; m.title = "Click to view"; m.onclick = () => openItem(i); }
   const acts = h("div", { class: "row", style: "margin-top:auto;padding-top:8px" });
-  if (i.kind === "pdf") acts.append(h("button", { class: "btn", onclick: () => viewPdf(i.url) }, "View"));
-  else if (i.kind !== "video") acts.append(h("a", { class: "btn", href: i.url, target: "_blank", rel: "noopener" }, i.kind === "link" ? "Visit ↗" : "Open"));
+  if (fs.length === 1 && f0.kind === "link") acts.append(h("a", { class: "btn", href: f0.url, target: "_blank", rel: "noopener" }, "Visit ↗"));
+  else if (!inlineVideo) acts.append(h("button", { class: "btn", onclick: () => openItem(i) }, multi ? "View all (" + fs.length + ")" : "View"));
   if (unlocked) acts.append(h("button", { class: "btn del", onclick: async () => {
     if (!await dialog("Delete “" + i.title + "”?")) return;
-    try { await db.doc("portfolio/" + i.id).delete(); await removeAsset(i.assetId); toast("Deleted"); } catch { toast("Delete failed"); } } }, "Delete"));
+    try { await db.doc("portfolio/" + i.id).delete(); for (const f of fs) await removeAsset(f.assetId); toast("Deleted"); } catch { toast("Delete failed"); } } }, "Delete"));
   return h("div", { class: "card item" }, m, h("div", { class: "body" }, h("span", { class: "tag", style: "align-self:flex-start;margin:0" }, i.cat),
     h("h3", {}, i.title), i.desc && h("p", {}, i.desc), h("span", { class: "meta" }, fmt(i.created)), acts));
 }
