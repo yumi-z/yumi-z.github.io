@@ -23,7 +23,8 @@
             "UR7e",
             "TurtleBot3",
             "kinematics & dynamics",
-            "path planning"
+            "path planning",
+            "PID/feedback control"
           ]
         }
       ]
