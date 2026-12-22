@@ -20,7 +20,8 @@
             "MoveIt",
             "Nav2",
             "SLAM",
-            "UR7e"
+            "UR7e",
+            "TurtleBot3"
           ]
         }
       ]
