@@ -41,7 +41,8 @@
         {
           "g": "Hardware & Embedded:",
           "l": [
-            "Arduino"
+            "Arduino",
+            "Raspberry Pi Pico"
           ]
         }
       ]
