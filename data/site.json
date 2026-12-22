@@ -45,7 +45,8 @@
             "Raspberry Pi Pico",
             "ATtiny",
             "Bluetooth/serial",
-            "IMU integration"
+            "IMU integration",
+            "servo/SMA actuation"
           ]
         }
       ]
