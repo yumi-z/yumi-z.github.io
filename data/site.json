@@ -165,6 +165,25 @@
   },
   "portfolio": [
     {
+      "id": "yv06vn69",
+      "title": "Autonomous Drone Pick-up & Delivery System",
+      "cat": "Projects",
+      "desc": "website;\nCustom Drone Gripper: Catch-and-Release Demo.",
+      "created": 1797938723443,
+      "files": [
+        {
+          "kind": "link",
+          "url": "https://grant12138.github.io/eecs106a-final-project/website/",
+          "name": "Website"
+        },
+        {
+          "kind": "link",
+          "url": "https://youtube.com/shorts/KZcfxtItxhQ",
+          "name": "Gripper Demo"
+        }
+      ]
+    },
+    {
       "id": "nnd7eof8",
       "title": "UR7e",
       "cat": "Other",
