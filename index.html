@@ -412,24 +412,25 @@ const filesOf = i => i.files || [{ kind: i.kind, url: i.url, assetId: i.assetId,
 function uploadForm() {
   const title = h("input", { placeholder: "Title" }), desc = h("textarea", { rows: 2, placeholder: "Short description (optional)" });
   const sel = h("select", {}, SITE.categories.map(c => h("option", {}, c)));
-  const file = h("input", { type: "file", multiple: "", accept: "image/*,video/*,.pdf" }), url = h("input", { placeholder: "https://… (optional)" });
+  const file = h("input", { type: "file", multiple: "", accept: "image/*,video/*,.pdf" }), url = h("textarea", { rows: 3, placeholder: "One link per line. Optional label: Demo video | https://…" });
   const b = h("button", { class: "btn pri", style: "margin-top:14px" }, "Add to portfolio");
   b.onclick = () => run(b, async () => {
     if (!title.value.trim()) throw new Error("Please enter a title.");
-    const list = [...file.files], link = url.value.trim(), lu = link ? safeUrl(link) : null;
-    if (!list.length && !link) throw new Error("Add at least one file or a link.");
-    if (link && !lu) throw new Error("Enter a valid http(s) URL.");
+    const list = [...file.files];
+    const links = url.value.split("\n").map(x => x.trim()).filter(Boolean).map(line => { const k = line.indexOf("|"), u = safeUrl((k > -1 ? line.slice(k + 1) : line).trim()); return u ? { kind: "link", url: u, name: k > -1 ? line.slice(0, k).trim() : "" } : null; });
+    if (links.includes(null)) throw new Error("One of the links isn’t a valid http(s) URL.");
+    if (!list.length && !links.length) throw new Error("Add at least one file or a link.");
     const files = [];
     try {
       for (let n = 0; n < list.length; n++) { b.textContent = "Uploading " + (n + 1) + "/" + list.length + "…"; const r = await upload(list[n]); files.push({ kind: kindOf(list[n]), url: r.url, assetId: r.id, name: list[n].name }); }
-      if (lu) files.push({ kind: "link", url: lu });
+      files.push(...links);
       await db.collection("portfolio").add({ title: title.value.trim(), cat: sel.value, desc: desc.value.trim(), created: Date.now(), files });
     } catch (e) { for (const f of files) await removeAsset(f.assetId); throw e; }
     toast("Added: " + title.value.trim() + (list.length ? " (files appear in about a minute)" : ""));
   });
   return h("div", { class: "card admin" }, h("strong", {}, "🔓 Add new work"),
     h("label", {}, "Title"), title, h("label", {}, "Category"), sel, h("label", {}, "Description"), desc,
-    h("label", {}, "Files: images, videos, PDFs. You can select several (max 50 MB each)"), file, h("label", {}, "Link (optional). YouTube, Bilibili and Vimeo links play right on your site"), url, b);
+    h("label", {}, "Files: images, videos, PDFs. You can select several (max 50 MB each)"), file, h("label", {}, "Links (optional), one per line. YouTube, Bilibili and Vimeo links play right on your site. Add a label like: Demo | https://…"), url, b);
 }
 
 function openItem(i) {
@@ -439,8 +440,8 @@ function openItem(i) {
     if (f.kind === "image") b.append(h("img", { src: f.url, alt: i.title, style: "width:100%;border-radius:8px;background:#fff" }));
     else if (f.kind === "video") b.append(h("video", { src: f.url, controls: "", style: "width:100%;border-radius:8px;background:#000" }));
     else if (f.kind === "pdf") { const box = h("div", { class: "pages", style: "margin:0" }); b.append(box); pdfPages(box, f.url, 40, 900); }
-    else if (f.kind === "link" && embedOf(f.url)) b.append(h("iframe", { src: embedOf(f.url).src, allow: "fullscreen; picture-in-picture", allowfullscreen: "", style: "height:auto;aspect-ratio:16/9;margin:0;background:#000" }), h("a", { class: "btn", href: f.url, target: "_blank", rel: "noopener", style: "align-self:flex-start" }, "Open on original site ↗"));
-    else b.append(h("a", { class: "btn", href: f.url, target: "_blank", rel: "noopener", style: "align-self:flex-start" }, f.kind === "link" ? "Visit link ↗" : "Open " + (f.name || "file")));
+    else if (f.kind === "link" && embedOf(f.url)) b.append(f.name ? h("div", { style: "color:#fff;font-weight:600" }, f.name) : "", h("iframe", { src: embedOf(f.url).src, allow: "fullscreen; picture-in-picture", allowfullscreen: "", style: "height:auto;aspect-ratio:16/9;margin:0;background:#000" }), h("a", { class: "btn", href: f.url, target: "_blank", rel: "noopener", style: "align-self:flex-start" }, "Open on original site ↗"));
+    else b.append(h("a", { class: "btn", href: f.url, target: "_blank", rel: "noopener", style: "align-self:flex-start" }, f.kind === "link" ? (f.name || new URL(f.url).hostname) + " ↗" : "Open " + (f.name || "file")));
   }
 }
 
@@ -453,7 +454,7 @@ function card(i) {
   else if (pick.kind === "pdf") { const cv = h("canvas", {}); m.append(cv); m.style.alignItems = "flex-start"; thumb(cv, pick.url).catch(() => m.replaceChildren("📄")); }
   else if (pick.kind === "link" && embedOf(pick.url)) { const e = embedOf(pick.url); if (e.thumb) m.append(h("img", { src: e.thumb, alt: i.title, loading: "lazy" })); m.append(h("span", { style: "position:absolute;font-size:42px;color:#fff;text-shadow:0 2px 10px #000" }, "▶")); }
   else m.textContent = pick.kind === "link" ? "🔗" : "📎";
-  if (multi) m.append(h("span", { class: "tag", style: "position:absolute;top:8px;right:8px;margin:0;background:var(--card)" }, fs.length + " files"));
+  if (multi) m.append(h("span", { class: "tag", style: "position:absolute;top:8px;right:8px;margin:0;background:var(--card)" }, fs.length + " items"));
   if (!inlineVideo) { m.style.cursor = "pointer"; m.title = "Click to view"; m.onclick = () => openItem(i); }
   const acts = h("div", { class: "row", style: "margin-top:auto;padding-top:8px" });
   if (fs.length === 1 && f0.kind === "link" && !embedOf(f0.url)) acts.append(h("a", { class: "btn", href: f0.url, target: "_blank", rel: "noopener" }, "Visit ↗"));
