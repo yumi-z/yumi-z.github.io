@@ -48,7 +48,8 @@
             "IMU integration",
             "servo/SMA actuation",
             "data acquisition",
-            "op-amp circuits"
+            "op-amp circuits",
+            "soldering"
           ]
         }
       ]
