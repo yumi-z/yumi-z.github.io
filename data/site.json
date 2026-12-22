@@ -26,6 +26,10 @@
             "path planning",
             "PID/feedback control"
           ]
+        },
+        {
+          "g": "Computer Vision:",
+          "l": []
         }
       ]
     },
