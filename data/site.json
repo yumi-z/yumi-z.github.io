@@ -85,6 +85,13 @@
     "courses": {
       "items": [
         {
+          "code": "EECS C106A",
+          "name": "Introduction to Robotics",
+          "school": "University of California, Berkeley",
+          "grade": "A",
+          "desc": ""
+        },
+        {
           "code": "ELENG 120",
           "name": "Signals and Systems",
           "school": "University of California, Berkeley",
